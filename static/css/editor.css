@@ -1,0 +1,41 @@
+/* 편집 모드 전용 (localhost/?edit 에서만 불러옴) */
+body.ed-on { padding-bottom: 4.5rem; }
+body.ed-on [contenteditable="true"] { outline: none; cursor: text; border-radius: 3px; }
+body.ed-on [contenteditable="true"]:hover { background: rgba(9, 105, 218, .06); }
+body.ed-on [contenteditable="true"]:focus { background: rgba(9, 105, 218, .10); box-shadow: 0 0 0 2px rgba(9, 105, 218, .3); }
+.ed-hover { outline: 1px dashed #54aeff !important; outline-offset: 3px; }
+.ed-selected { outline: 2px solid #0969da !important; outline-offset: 3px; }
+
+.ed-toolbar {
+  position: absolute; z-index: 1000; display: none; align-items: center; gap: 4px;
+  background: #1f2328; color: #fff; padding: 4px 6px; border-radius: 8px;
+  font: 13px/1.2 "Noto Sans KR", system-ui, sans-serif; white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+}
+.ed-toolbar .ed-label { padding: 0 6px 0 2px; color: #9ecbff; font-weight: 700; }
+.ed-toolbar button, .ed-bar button, .ed-bar a {
+  font: inherit; border: 0; border-radius: 6px; padding: 5px 9px; cursor: pointer;
+  background: #3d444d; color: #fff; text-decoration: none;
+}
+.ed-toolbar button:hover, .ed-bar button:hover, .ed-bar a:hover { background: #57606a; color: #fff; }
+.ed-toolbar button.danger { background: #cf222e; }
+.ed-toolbar button.danger:hover { background: #a40e26; }
+
+.ed-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 1001;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: #1f2328; color: #fff; padding: 10px 16px;
+  font: 14px/1.4 "Noto Sans KR", system-ui, sans-serif; box-shadow: 0 -4px 14px rgba(0, 0, 0, .2);
+}
+.ed-bar .ed-help { color: #afb8c1; font-size: 12.5px; }
+.ed-bar .ed-status { flex: 1; min-width: 200px; color: #7ee787; font-size: 13px; }
+.ed-bar .ed-status.warn { color: #ffa198; }
+.ed-bar button.primary { background: #1f883d; font-weight: 700; padding: 6px 16px; }
+.ed-bar button.primary:hover { background: #1a7f37; }
+
+.ed-toolbar .ed-sep { width: 1px; align-self: stretch; background: #57606a; margin: 2px 3px; }
+.ed-bar .ed-group { display: inline-flex; align-items: center; gap: 4px; color: #d0d7de; font-size: 13px; }
+.ed-bar .ed-group button { padding: 3px 9px; }
+.ed-bar .ed-group b { min-width: 3.2em; text-align: center; color: #fff; }
+.ed-bar .ed-status { min-width: 120px; }
+@media (max-width: 1500px) { .ed-bar .ed-help { display: none; } }

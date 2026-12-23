@@ -1,12 +1,560 @@
 <!DOCTYPE html>
-<html lang="ko">
-<head>
+<html lang="ko"><head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>In-Hand Manipulation Hand</title>
-</head>
+  <title>In-Hand Manipulation with a Two-Finger Robot Hand</title>
+  <meta name="description" content="카메라 없이 손가락 밑 6축 힘/토크 센서로 원통을 굴려 옮기는 두 손가락 로봇 손 프로젝트">
+  <meta property="og:title" content="In-Hand Manipulation with a Two-Finger Robot Hand">
+  <meta property="og:description" content="카메라 없이 손가락 밑 6축 힘/토크 센서로 원통을 굴려 옮기는 두 손가락 로봇 손">
+  <meta property="og:image" content="static/images/hand_photo.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <script>
+    // 편집 모드: python3 tools/edit_server.py 로 띄운 localhost에서 ?edit 를 붙였을 때만 켜짐
+    window.EDIT_MODE = new URLSearchParams(location.search).has('edit') &&
+      ['localhost', '127.0.0.1'].includes(location.hostname);
+    if (window.EDIT_MODE) {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet'; l.href = 'static/css/editor.css'; l.setAttribute('data-editor', '');
+      const s = document.createElement('script');
+      s.src = 'static/js/editor.js'; s.setAttribute('data-editor', '');
+      document.head.append(l, s);
+    }
+  </script>
+<style id="page-settings">
+    .container.is-max-desktop { max-width: 880px !important; }
+  </style></head>
 <body>
-  <h1>In-Hand Manipulation Hand</h1>
-  <p>페이지 테스트 중</p>
-</body>
-</html>
+
+<!-- ============ NAV ============ -->
+<nav class="navbar is-fixed-top" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a class="navbar-item" href="#top"><strong>In-Hand Project</strong></a>
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navMenu">
+      <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div id="navMenu" class="navbar-menu">
+    <div class="navbar-end">
+      <a class="navbar-item" href="#overview">Overview</a>
+      <a class="navbar-item" href="#hardware">Hardware</a>
+      <a class="navbar-item" href="#method">Method</a>
+      <a class="navbar-item" href="#results">Results</a>
+      <a class="navbar-item" href="#progress">Progress</a>
+      <a class="navbar-item" href="#videos">Videos</a>
+      <a class="navbar-item" href="#related">Related</a>
+      <a class="navbar-item" href="planner.html">Planner</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top" style="padding-top: 3.25rem; text-align: left;">
+  <div class="hero-body">
+    <div class="container is-max-desktop has-text-centered">
+      <h1 class="title is-2 is-size-3-mobile publication-title" style="font-size: 2.06rem;">In-Hand Manipulation with a Two-Finger Robot Hand</h1>
+      <p class="publication-subtitle" style="font-size: 0.9rem;">카메라 없이, 손가락 밑 6축 힘/토크 센서만으로 원통을 굴려 옮기는 두 손가락 로봇 손</p>
+
+      <!-- TODO: 팀원 이름으로 바꾸기 -->
+      <div class="publication-authors">
+        <span class="author-block" style="font-size: 0.91rem;">[팀원 1]</span>
+        <span class="author-block" style="font-size: 0.91rem;">[팀원 2]</span>
+        <span class="author-block" style="font-size: 0.91rem;">[팀원 3]</span>
+        <span class="author-block" style="font-size: 0.91rem;">[팀원 4]</span>
+      </div>
+      <!-- TODO: 소속 확인 -->
+      <div class="publication-meta">Robotory In-Hand Project · 2026.11 – 2026.12</div>
+
+      <div class="publication-links">
+        <a href="#videos" class="button is-dark is-rounded">
+          <span class="icon"><i class="fas fa-video"></i></span><span style="font-size: 0.83rem;">Video</span></a>
+        <a href="#hardware" class="button is-dark is-rounded">
+          <span class="icon"><i class="fas fa-microchip"></i></span><span style="font-size: 0.83rem;">Hardware</span></a>
+        <a href="#method" class="button is-dark is-rounded">
+          <span class="icon"><i class="fas fa-square-root-variable"></i></span><span style="font-size: 0.83rem;">Method</span></a>
+        <a href="planner.html" class="button is-dark is-rounded">
+          <span class="icon"><i class="fas fa-route"></i></span><span style="font-size: 0.83rem;">Planner</span></a>
+        <!-- 코드 레포를 공개하면 주석 해제
+        <a href="https://github.com/OWNER/REPO" class="button is-dark is-rounded">
+          <span class="icon"><i class="fab fa-github"></i></span><span>Code</span></a>
+        -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TEASER ============ -->
+<section class="section" style="padding-top: 0;">
+  <div class="container is-max-desktop teaser">
+    <video autoplay="" muted="" loop="" playsinline="" controls="" preload="metadata" poster="static/images/poster_teaser.jpg" style="max-width: 90%; margin-left: auto; margin-right: auto; display: block;">
+      <source src="static/videos/cylinder_rolling.mp4" type="video/mp4">
+    </video>
+    <p class="caption">플래너로 만든 원통 굴리기 경로를 RViz 시뮬레이션(1.5×)과 실제 손(1×)에서 재생한 모습</p>
+
+    <div class="news content" style="margin-top: 1.5rem;">
+      <ul style="margin: 0;">
+        <li><b>2026.11</b> DYNAMIXEL 모터 4개로 손가락 관절 제어. 플래너 경로를 실제 모터로 재생 (계획 대비 최대 오차 1.7°).</li><li><b>2026.12</b> 두 손가락의 F/T 센서로 손가락별 접촉점을 실시간으로 추정하고 RViz에 표시. 물체 중심 추종 제어 설계.</li>
+        
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OVERVIEW ============ -->
+<section class="section" id="overview">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Overview</h2>
+    <div class="content lead">
+      <p>
+        두 손가락(손가락당 2자유도)으로 원통을 굴려서, 카메라로 물체를 보지 않고&nbsp;<strong>물체 중심이 미리 정한 경로를 따라가게</strong> 하는 프로젝트입니다.&nbsp;실행 중에 쓰는 정보는 모터 엔코더의 관절각 4개와,
+        각 손가락 뿌리에 단 6축 힘/토크(F/T) 센서 2개의 값뿐입니다.
+      </p>
+      <p>
+        F/T 센서가 잰 힘과 모멘트로 힘의 작용선을 구하고, 현재 관절각으로 놓은 손가락 표면과 만나는 점을 접촉점으로 잡습니다
+        (intrinsic contact sensing). 두 손가락의 접촉점에서 원통 중심을 추정하고, 그 중심이 경로를 따라가도록 관절을 움직이는 것이 목표입니다.
+      </p>
+      <p>
+        지금은 손가락별 접촉점 실시간 추정과 플래너 경로의 개루프 재생까지 되었고,
+물체 중심 추정과 폐루프 경로 추종을 만들고 있습니다.
+      </p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num">2 × 2</div><div class="lbl">손가락 × 관절<br>(총 4자유도)</div></div>
+      <div class="stat"><div class="num">4</div><div class="lbl">DYNAMIXEL<br>XM430 모터</div></div>
+      <div class="stat"><div class="num">2</div><div class="lbl">6축 F/T 센서<br>(약 1 kHz)</div></div>
+      
+      <div class="stat"><div class="num">1.7°</div><div class="lbl">경로 재생<br>최대 관절 오차</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HARDWARE ============ -->
+<section class="section" id="hardware">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Hardware</h2>
+
+    <figure class="fig">
+      <img src="static/images/hand_photo.jpg" alt="두 손가락 로봇 손 실물" loading="lazy">
+      <figcaption>(a) 실제 손. 손가락마다 뿌리에 F/T 센서(0, 1번)가 있고, 그 위에 XM430 모터 2개로 된 2관절 손가락이 달려 있습니다. 가운데 검은 원통이 굴리는 물체입니다.</figcaption>
+    </figure>
+
+    <div class="columns figs" style="margin-top: 1rem;">
+      <div class="column is-7">
+        <figure class="fig">
+          <img src="static/images/hand_cad.png" alt="전체 조립 CAD" loading="lazy">
+          <figcaption>(b) 전체 조립 CAD. 두 손가락이 각각 F/T 센서 위에 고정되어 있습니다.</figcaption>
+        </figure>
+      </div>
+      <div class="column is-5">
+        <figure class="fig">
+          <img src="static/images/finger_cad.png" alt="손가락 하나 CAD" loading="lazy">
+          <figcaption>(c) 손가락 하나. 뿌리 관절 θ₁과 끝 관절 θ₂, 둥근 손가락 끝.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table class="table is-fullwidth is-striped">
+        <tbody>
+          <tr><th>손가락</th><td>2개, 손가락당 2관절 (뿌리 θ₁, 끝 θ₂). θ = 0이 편 자세, + 방향이 상대 손가락 쪽으로 굽힘</td></tr>
+          <tr><th>모터</th><td>DYNAMIXEL XM430 × 4 (뿌리 관절 W350, 끝 관절 W210). RS-485, Protocol 2.0</td></tr>
+          <tr><th>모터 통신</th><td>U2D2 + U2D2 Power Hub, 12 V, 57600 bps, Python <code>dynamixel-sdk</code></td></tr>
+          <tr><th>힘/토크 센서</th><td>AIDIN Robotics AFT200-D80 6축 F/T × 2 (손가락마다 1개), 약 1 kHz</td></tr>
+          <tr><th>센서 통신</th><td>CAN. 처음에는 eCAN(CAN↔TCP) 변환기, 지금은 USB-CAN 2채널(SocketCAN <code>can0</code>, <code>can1</code>)</td></tr>
+          <tr><th>소프트웨어</th><td>Ubuntu, ROS 2, RViz2, Python</td></tr>
+          <tr><th>시험 물체</th><td>지름 20 · 25 · 30 · 40 mm 원통 (3D 프린팅)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="title is-4">System</h3>
+    <div class="pipeline">
+      <div class="node in">F/T 센서 × 2<small>힘 F, 모멘트 M<br>1&nbsp;kHz</small></div>
+      <div class="arrow">→</div>
+      <div class="node">영점 · 5 Hz 필터<small>보정 행렬 · 높이표</small></div>
+      <div class="arrow">→</div>
+      <div class="node">링크 무게 보정<small>자세에 따라</small></div>
+      <div class="arrow">→</div>
+      <div class="node">힘 작용선<small>r₀ + t·F</small></div>
+      <div class="arrow">→</div>
+      <div class="node out">접촉점 c<small>손가락 표면과 첫 교점</small></div>
+      <div class="arrow">→</div>
+      <div class="node wip">물체 중심 p̂<small>진행 중</small></div>
+      <div class="arrow">→</div>
+      <div class="node wip">경로 오차 → 관절 명령<small>진행 중</small></div>
+    </div>
+    <p class="pipeline-note">모터 엔코더의 관절각 q는 정기구학으로 손가락 CAD 메시를 현재 자세로 옮기는 데 쓰이고, 링크 무게 보정과 교점 계산에 함께 들어갑니다. 노란 점선 칸은 지금 만들고 있는 부분입니다.</p>
+  </div>
+</section>
+
+<!-- ============ METHOD ============ -->
+<section class="section" id="method">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Method</h2>
+
+    <!-- 1. contact sensing -->
+    <h3 class="title is-4">1. 손가락 밑 F/T 센서로 접촉점 찾기 <span class="tag done">완료</span></h3>
+    <div class="columns figs">
+      <div class="column is-7 content">
+        <p>
+          손가락 표면의 한 점 <strong>c</strong>에 힘 <strong>F</strong>가 작용하면, 손가락 뿌리의 F/T 센서에는 F와 모멘트
+          \(\mathbf M = \mathbf c \times \mathbf F\)가 측정됩니다. 이 식을 만족하는 c는 한 점이 아니라
+          <strong>직선(힘의 작용선) 위의 모든 점</strong>입니다.
+        </p>
+        <div class="eq">
+          $$\mathbf M=\mathbf c\times\mathbf F \;\Longrightarrow\; \mathbf c(t)=\mathbf r_0+t\,\frac{\mathbf F}{|\mathbf F|},\qquad \mathbf r_0=\frac{\mathbf F\times\mathbf M}{|\mathbf F|^2}$$
+        </div>
+        <p>
+          그래서 접촉점은 이 직선이 손가락 표면과 만나는 점 중, <strong>힘이 표면 안쪽으로 들어가는 첫 교점</strong>으로 정합니다.
+          손가락 표면은 CAD 메시를 현재 관절각으로 옮겨서 씁니다. 접촉이 한 점이라고 가정하고, 남는 자유 모멘트로 그 가정이 맞는지 확인합니다.
+          이 방식은 F/T 측정으로 접촉점을 구하는 Bicchi 외 [1]의 방법과, 이를 임의 곡면(삼각형 메시)으로 넓힌 Jung 외 [2]의 접촉 센싱과 같은 원리입니다
+          (<a href="#related">발표 영상</a>).
+        </p>
+      </div>
+      <div class="column is-5">
+        <figure class="fig">
+          <img src="static/images/contact_force_line.png" alt="힘 작용선으로 접촉점 찾기" loading="lazy">
+          <figcaption>힘 작용선으로 접촉점 찾기 (평면 단면, 단순화한 손가락). 초록 점선 = 렌치로 정해지는 직선, 빨간 점 = 표면과의 첫 교점.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="content">
+      <p>
+        <strong>정확도는 힘이 클수록 좋아집니다.</strong> 작용선까지의 거리가 \(|\mathbf M|/|\mathbf F|\)라서,
+        모멘트 잡음 \(\sigma_M\)이 위치 잡음 \(\sigma_c \approx \sigma_M/|\mathbf F|\)로 바뀌기 때문입니다.
+        손으로 펜을 눌러 1709회 기록한 결과도 같은 경향을 보였습니다.
+      </p>
+    </div>
+    <div class="table-container">
+      <table class="table is-fullwidth centered">
+        <thead><tr><th>누르는 힘</th><th>3–5 N</th><th>5–10 N</th><th>10–20 N</th><th>20 N 이상</th></tr></thead>
+        <tbody><tr><th>접촉점 흩어짐 (중앙값)</th><td class="num">7.6 mm</td><td class="num">6.9 mm</td><td class="num">4.5 mm</td><td class="num">3.1 mm</td></tr></tbody>
+      </table>
+    </div>
+    <p class="pipeline-note">누름 1회 동안 추정점의 가장 큰 축 표준편차. 누르는 손의 움직임과 보정 오차가 함께 들어 있습니다.</p>
+
+    <!-- 2. object center -->
+    <h3 class="title is-4">2. 두 접촉점에서 원통 중심 구하기 <span class="tag wip">진행 중</span></h3>
+    <div class="columns figs">
+      <div class="column is-6 content">
+        <p>
+          원통 표면의 법선은 항상 중심을 지납니다. 그래서 접촉점 \(\mathbf c_i\)에서 손가락 표면의 바깥 법선
+          \(\mathbf n_i\) 방향으로 반지름만큼 가면 중심입니다.
+        </p>
+        <div class="eq">
+          $$\hat{\mathbf p}_i=\mathbf c_i+(R-\delta)\,\mathbf n_i\qquad(i=\text{왼손},\ \text{오른손})$$
+        </div>
+        <p>
+          \(R\)은 원통 반지름, \(\delta\)는 접촉면 눌림입니다. 힘 방향을 쓰면 안 됩니다. 마찰이 있으면 힘은 중심을 지나지 않기 때문입니다.
+          두 손가락의 추정을 합치고, 관절각만으로 구한 기구학 추정과도 비교해 확인할 계획입니다.
+        </p>
+      </div>
+      <div class="column is-6">
+        <figure class="fig">
+          <img src="static/images/contact_object_center.png" alt="두 접촉점에서 원통 중심 추정" loading="lazy">
+          <figcaption>지름 30 mm 경로의 100번째 프레임. 파란 화살표 = 손가락 표면 법선 × (R − δ), 빨간 점선 = 마찰을 포함한 힘의 작용선(중심을 지나지 않음).</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- 3. planner -->
+    <h3 class="title is-4">3. 굴리기 경로 플래너 <span class="tag done">완료</span></h3>
+    <div class="columns figs">
+      <div class="column is-6 content">
+        <p>
+          브라우저에서 돌아가는 2D 플래너로 경로를 만듭니다. 손가락 치수, 원통 지름, 관절 한계를 넣으면
+          두 손가락이 원통에 계속 닿아 있고 접촉력이 마찰원뿔 안에 있도록 <strong>관절각 4개와 물체 위치·회전각을 함께</strong> 계산합니다.
+          결과는 JSON으로 저장해서 실제 손에서 그대로 재생합니다.
+        </p>
+        <p>
+          <a class="button is-small is-dark is-rounded" href="planner.html">
+            <span class="icon"><i class="fas fa-route"></i></span><span>플래너 직접 돌려보기</span></a>
+        </p>
+      </div>
+      <div class="column is-6">
+        <figure class="fig fig-narrow">
+          <img src="static/images/workspace_D30.png" alt="원통 중심이 갈 수 있는 범위와 경로" loading="lazy">
+          <figcaption>지름 30 mm 원통의 중심이 갈 수 있는 범위(파랑)와 플래너 경로(빨강). 손가락은 경로 시작 자세.</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="columns figs is-mobile">
+      <div class="column"><figure class="fig"><img src="static/images/planner_roll_0.png" alt="경로 시작" loading="lazy"><figcaption>프레임 0</figcaption></figure></div>
+      <div class="column"><figure class="fig"><img src="static/images/planner_roll_130.png" alt="경로 중간" loading="lazy"><figcaption>프레임 130</figcaption></figure></div>
+      <div class="column"><figure class="fig"><img src="static/images/planner_roll_260.png" alt="경로 끝" loading="lazy"><figcaption>프레임 260</figcaption></figure></div>
+    </div>
+    <p class="caption">플래너 경로를 따라 원통이 굴러가는 모습 (파랑 = 왼손, 주황 = 오른손, 회색 원 = 원통)</p>
+
+    <!-- 4. compliance -->
+    <h3 class="title is-4">4. 왜 손가락을 부드럽게 잡아야 하나 <span class="tag wip">시험 중</span></h3>
+    <div class="content">
+      <p>
+        두 손가락 관절을 모두 강한 위치 제어로 잡으면 손–물체계가 <strong>과구속</strong>됩니다.
+        Odhner &amp; Dollar의 방법으로 자유도를 세면 (관절 수 + 물체 3) − (미끄럼 없는 구름 접촉 하나당 2) − (강한 위치 제어 관절 하나당 1)입니다.
+      </p>
+    </div>
+    <div class="table-container">
+      <table class="table is-fullwidth centered">
+        <thead><tr><th>경우</th><th>계산</th><th>결과</th></tr></thead>
+        <tbody>
+          <tr><td>저구동 2지 손 (Odhner &amp; Dollar)</td><td class="num">4 + 3 − 4 − 2</td><td>+1. 남는 자유도를 스프링이 안정화</td></tr>
+          <tr><td>2관절 손가락 2개, 4관절 모두 강한 위치 제어 (이 손)</td><td class="num">4 + 3 − 4 − 4</td><td><strong>−1. 과구속</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="content">
+      <p>
+        남는 −1은 두 접촉점을 잇는 방향의 조임력입니다. 두 접촉점 사이 거리를 물체의 폭과 위치 명령이 이중으로 정하기 때문에,
+        둘의 차이 δ는 어딘가의 탄성 변형으로 흡수되고 힘은 \(f \approx k_{\text{eff}}\,\delta\)가 됩니다.
+        예를 들어 손끝 등가 강성이 20 N/mm면 폭 오차 0.5 mm에 10 N이 걸립니다. 그래서 GR2 그리퍼(Rojas 외, 2016)나
+        Spiers 외(2018)처럼 한쪽은 위치, 다른 쪽은 힘(토크)으로 제어하는 구성이 쓰입니다.
+      </p>
+      <p>
+        이 손에서는 관절을 낮은 P 게인과 PWM 상한(Goal PWM)으로 <strong>힘 한계가 있는 스프링</strong>처럼 만들어 폭 오차를 흡수하게 하고 있습니다.
+        처음 시도한 전류 기반 위치 모드는 뿌리 관절(W350)이 멈출 때 기어 백래시 안에서 떨려서, 위치 모드 + PWM 상한으로 바꿔 시험 중입니다.
+      </p>
+    </div>
+
+    <!-- 5. extension -->
+    <h3 class="title is-4">5. 확장: 유연한 연결부가 있는 손가락 <span class="tag">이론</span></h3>
+    <div class="content">
+      <p>
+        손가락 중간에 유연한 연결부가 있어도, 정적 상태에서는 전체 힘·모멘트 평형이 그대로라서 접촉력이 센서에 작게 전달되지 않습니다.
+        달라지는 것은 형상과 모멘트 팔뿐입니다. 그래서 <strong>연결부의 회전각만 재서 표면의 현재 위치를 알면 같은 방법을 그대로 쓸 수 있고, 강성값은 필요 없습니다.</strong>
+        평면에서 연결부 위치가 \((a, 0)\), 뒤쪽 마디의 방향각이 \(\theta\)일 때 그 마디 중심선 위 접촉점까지의 거리 \(s\)는 다음과 같습니다.
+      </p>
+      <div class="eq">
+        $$s=\frac{M_z-aF_y}{F_y\cos\theta-F_x\sin\theta}$$
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section class="section" id="results">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Results</h2>
+
+    <h3 class="title is-4">플래너 경로를 실제 모터로 재생</h3>
+    <figure class="fig fig-medium">
+      <img src="static/images/real_tracking.png" alt="실제 모터 추종 결과" loading="lazy">
+      <figcaption>예제 경로(261 프레임)를 30초 동안 재생 (2026-11-12). 계획 대비 최대 오차 0.8°–1.7°.</figcaption>
+    </figure>
+
+    <h3 class="title is-4">원통을 쥐고 굴리기</h3>
+    <div class="columns figs">
+      <div class="column is-6">
+        <figure class="fig">
+          <video controls="" muted="" playsinline="" preload="metadata" poster="static/images/poster_real.jpg">
+            <source src="static/videos/rolling_real.webm" type="video/webm">
+          </video>
+          <figcaption>실제 손으로 원통 굴리기 (1×, 개루프 재생)</figcaption>
+        </figure>
+      </div>
+      <div class="column is-6">
+        <figure class="fig">
+          <img src="static/images/motor_lag.png" alt="명령과 실제 관절각" loading="lazy">
+          <figcaption>물체를 쥐고 재생할 때 명령(파랑)과 실제(빨강) (2026-12-02). 굴리는 손가락 끝마디는 약 0.4 s 늦고 3–4° 덜 감기고, 받치는 손가락은 약 0.17 s 늦습니다.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <h3 class="title is-4">관절 속도 계획</h3>
+    <div class="columns figs">
+      <div class="column is-6 content">
+        <p>
+          경로 프레임을 같은 간격으로 5초에 재생하면 굴리는 손가락 끝 관절이 최고 104°/s까지 필요해서
+          모터 프로파일 한계(41°/s)를 넘고, 시작과 끝에서 속도가 순간적으로 바뀝니다.
+        </p>
+        <p>
+          관절 각속도 20°/s, 각가속도 60°/s² 이하로 시간을 다시 배분하면 7.8초가 걸리지만,
+          한계 안에서 0에서 출발해 0으로 멈추는 궤적이 됩니다.
+        </p>
+      </div>
+      <div class="column is-6">
+        <figure class="fig">
+          <img src="static/images/joint_speed_timing.png" alt="관절각과 각속도" loading="lazy">
+          <figcaption>① 경로의 관절각, ② 같은 간격 재생, ③ 속도·가속도 한계로 시간 배분 (지름 30 mm 경로)</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROGRESS ============ -->
+<section class="section" id="progress">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Progress</h2>
+    <div class="timeline content">
+      <div class="item">
+        <p class="date">2026.11.10 – 11.12</p>
+        <p>AFT200 F/T 센서를 eCAN으로 연결해 실시간 수신, ROS 2 토픽 발행. 지름 60 mm 원통과 ㄴ자 시편을 센서에 달고 접촉점 실시간 추정.</p>
+      </div>
+      <div class="item">
+        <p class="date">2026.11.12</p>
+        <p>XM430 4개 연결과 손가락 관절 제어. 플래너 경로를 실제 모터로 30초 재생 (최대 오차 1.7°).</p>
+      </div>
+      <div class="item">
+        <p class="date">2026.11.22</p>
+        <p>유연한 연결부가 있는 손가락의 접촉점 추정 이론 정리.</p>
+      </div>
+      <div class="item">
+        <p class="date">2026.12.02</p>
+        <p>원통을 쥐고 경로 재생. 모터 지연과 처짐 측정.</p>
+      </div>
+      <div class="item">
+        <p class="date">2026.12.21</p>
+        <p>두 손가락 + F/T 센서 2개(CAN)로 손가락별 접촉점 실시간 추정. 펜 누르기 1709회로 정확도 측정. 물체 중심 추종 제어 설계, 부드러운 쥐기 시험 시작.</p>
+      </div>
+      <div class="item next">
+        <p class="date">Next</p>
+        <ul>
+          <li>원통을 알려진 위치에 두고 접촉 기반 중심 추정 정확도 확인 (3 / 5 / 10 N)</li>
+          <li>기존 로그로 오프라인 중심 추정 → 계획 경로와 비교</li>
+          <li>온라인 물체 중심 추정 노드와 RViz 표시</li>
+          <li>추정한 중심으로 경로 오차를 줄이는 폐루프 제어 (접촉력 유지 포함)</li>
+          <li>지름(28–40 mm)과 경로를 바꿔 일반화와 반복성 확인</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="title is-4">Limitations</h3>
+    <div class="content">
+      <ul>
+        <li>접촉이 한 점이라고 가정합니다. 물체가 두 마디에 동시에 닿거나 손가락끼리 닿으면 추정이 틀어집니다.</li>
+        <li>관성력은 보정하지 않아서, 빠르게 움직이면 접촉점이 흔들립니다.</li>
+        <li>물체를 쥐면 관절이 3–4° 처지고 백래시가 있어서, 명령값이 아니라 측정한 관절각을 써야 합니다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIDEOS ============ -->
+<section class="section" id="videos">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Videos</h2>
+    <div class="columns figs">
+      <div class="column is-6">
+        <figure class="fig">
+          <video controls="" muted="" playsinline="" preload="metadata" poster="static/images/poster_teaser.jpg">
+            <source src="static/videos/cylinder_rolling.mp4" type="video/mp4">
+          </video>
+          <figcaption>시뮬레이션 → 실제 손 (편집본, 1:01)</figcaption>
+        </figure>
+      </div>
+      <div class="column is-6">
+        <figure class="fig">
+          <video controls="" muted="" playsinline="" preload="metadata" poster="static/images/poster_sim.jpg">
+            <source src="static/videos/sim_planner.webm" type="video/webm">
+          </video>
+          <figcaption>플래너 경로를 RViz에서 재생 (화면 녹화, 1:23)</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="columns figs">
+      <div class="column is-6">
+        <figure class="fig">
+          <video controls="" muted="" playsinline="" preload="metadata" poster="static/images/poster_real.jpg">
+            <source src="static/videos/rolling_real.webm" type="video/webm">
+          </video>
+          <figcaption>실제 손으로 원통 굴리기 (원본, 0:23)</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RELATED WORK ============ -->
+<section class="section" id="related">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Related Work</h2>
+    <p class="content">프로젝트를 하면서 참고한 연구 발표 영상입니다. 각 영상은 원래 채널의 YouTube로 연결됩니다.</p>
+    <div class="columns is-multiline">
+      <div class="column is-4-desktop is-6-tablet">
+        <a class="related-card" href="https://www.youtube.com/watch?v=ZqAanV6DO4w" target="_blank" rel="noopener">
+          <img src="https://img.youtube.com/vi/ZqAanV6DO4w/hqdefault.jpg" alt="Contact Sensing for Physical Human Robot Interaction" loading="lazy">
+          <span class="rc-title">Contact Sensing for Physical Human Robot Interaction</span>
+          <span class="rc-meta">Iir LAB · 접촉점 추정 원리 [2]</span>
+        </a>
+      </div>
+      <div class="column is-4-desktop is-6-tablet">
+        <a class="related-card" href="https://www.youtube.com/watch?v=5V6FLd7KvNk" target="_blank" rel="noopener">
+          <img src="https://img.youtube.com/vi/5V6FLd7KvNk/hqdefault.jpg" alt="Vision-Based Model Predictive Control for Within-Hand Precision Manipulation" loading="lazy">
+          <span class="rc-title">Vision-Based Model Predictive Control for Within-Hand Precision Manipulation</span>
+          <span class="rc-meta">Yale Grablab · 손 안 물체 경로 추종, 카메라 기반 [3]</span>
+        </a>
+      </div>
+      <div class="column is-4-desktop is-6-tablet">
+        <a class="related-card" href="https://www.youtube.com/watch?v=2AX-Cfl0Alk" target="_blank" rel="noopener">
+          <img src="https://img.youtube.com/vi/2AX-Cfl0Alk/hqdefault.jpg" alt="Toward Robust, Whole-Hand Caging Manipulation with Underactuated Hands" loading="lazy">
+          <span class="rc-title">Toward Robust, Whole-Hand Caging Manipulation with Underactuated Hands</span>
+          <span class="rc-meta">Yale Grablab · 저구동 손 조작</span>
+        </a>
+      </div>
+      <div class="column is-4-desktop is-6-tablet">
+        <a class="related-card" href="https://www.youtube.com/watch?v=aldTETxDbcU" target="_blank" rel="noopener">
+          <img src="https://img.youtube.com/vi/aldTETxDbcU/hqdefault.jpg" alt="Learning a Shape-Conditioned Agent for Purely Tactile In-Hand Manipulation of Various Objects" loading="lazy">
+          <span class="rc-title">Learning a Shape-Conditioned Agent for Purely Tactile In-Hand Manipulation of Various Objects</span>
+          <span class="rc-meta">aidx-lab · 촉각만으로 손 안 조작</span>
+        </a>
+      </div>
+      <div class="column is-4-desktop is-6-tablet">
+        <a class="related-card" href="https://www.youtube.com/watch?v=GPHvHIyXc74" target="_blank" rel="noopener">
+          <img src="https://img.youtube.com/vi/GPHvHIyXc74/hqdefault.jpg" alt="Mixture of Flow Matching and Particle Filter for Proprioception-based Online Contact Estimation" loading="lazy">
+          <span class="rc-title">Mixture of Flow Matching and Particle Filter for Proprioception-based Online Contact Estimation</span>
+          <span class="rc-meta">KAIST IRSL · 고유수용 감각 기반 접촉 추정</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REFERENCES ============ -->
+<section class="section" id="references">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">References</h2>
+    <ol class="refs">
+      <li>A. Bicchi, J. K. Salisbury, D. L. Brock, "Contact sensing from force measurements," <i>Int. J. Robotics Research</i>, 12(3), 1993.</li>
+      <li>D. Jung, S. Bu, U. Kim, "Arbitrary surface contact sensing method for physical human–robot interaction," <i>IEEE Trans. Industrial Informatics</i>, 20(6), 2024.</li>
+      <li>B. Calli, A. M. Dollar, "Vision-based model predictive control for within-hand precision manipulation with underactuated grippers," <i>ICRA</i>, 2017.</li>
+      <li>L. U. Odhner, A. M. Dollar, "Stable, open-loop precision manipulation with underactuated hands," <i>Int. J. Robotics Research</i>, 2015.</li>
+      <li>N. Rojas, R. R. Ma, A. M. Dollar, "The GR2 gripper: An underactuated hand for open-loop in-hand planar manipulation," <i>IEEE Trans. Robotics</i>, 2016.</li>
+      <li>A. J. Spiers, B. Calli, A. M. Dollar, "Variable-friction finger surfaces to enable within-hand manipulation via gripping and sliding," <i>IEEE Robotics and Automation Letters</i>, 2018.</li>
+      <li>D. J. Montana, "The kinematics of contact and grasp," <i>Int. J. Robotics Research</i>, 7(3), 1988.</li>
+      <li>R. M. Murray, Z. Li, S. S. Sastry, <i>A Mathematical Introduction to Robotic Manipulation</i>, CRC Press, 1994.</li>
+    </ol>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container is-max-desktop has-text-centered">
+    <p>Robotory In-Hand Project · 2026</p>
+    <p>Page layout inspired by the <a href="https://nerfies.github.io/">Nerfies</a> project page
+      (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).</p>
+  </div>
+</footer>
+
+<script defer="" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer="" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="if (!window.EDIT_MODE) renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\(', right: '\\)', display: false}]});"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.navbar-burger').forEach(b => b.addEventListener('click', () => {
+      b.classList.toggle('is-active');
+      document.getElementById(b.dataset.target).classList.toggle('is-active');
+    }));
+    document.querySelectorAll('#navMenu a').forEach(a => a.addEventListener('click', () => {
+      document.querySelectorAll('.navbar-burger, #navMenu').forEach(e => e.classList.remove('is-active'));
+    }));
+  });
+</script>
+
+
+</body></html>
